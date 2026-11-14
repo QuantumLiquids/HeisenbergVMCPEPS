@@ -484,6 +484,26 @@ Optional keys:
 - `MCRestrictU1` and `InitialConfigStrategy`
 - axis-update keys `MCAxisUpdate`, `MCAxisUpdateDmin`, `MCAxisUpdateDmax`,
   `MCAxisUpdateTruncErr` (default off; same semantics and constraints as section 4.8)
+- reference-site spin correlations (PBC only, default off):
+  - `SpinCorrelationScope` (string, default `"None"`): `"SameRow"` measures from the reference
+    site to every site of its row, `"AllSites"` to every site (it contains the same-row data)
+  - `SpinCorrelationReferenceY`, `SpinCorrelationReferenceX` (int, default `0`): reference site
+
+  Enabled, `stats/` gains `spin_corr_{szsz,spm,smp,sdot}_ref_row` (shape `Lx`) or
+  `spin_corr_{szsz,spm,smp,sdot}_ref` (shape `Ly x Lx`), where `spm` is
+  <S+(ref) S-(r)>, `smp` is <S-(ref) S+(r)> and `sdot` is <S(ref).S(r)>, plus
+  `spin_corr_szsz_avg`, the translation average (1/N) sum_i <Sz(i) Sz(i+d)> indexed by the
+  displacement `d = (dy, dx)`. Each target with spin opposite to the reference costs one
+  replacement contraction: on a 16x16 torus (HOTRG D=2, chi=8) measurement per sample took
+  +3% with `SameRow` and +56% with `AllSites`. Parsing throws for OBC, for a model other than
+  `SquareHeisenberg`/`SquareXY`, with point-group or spin-inversion projection, and for a
+  reference outside the lattice.
+
+  ```json
+  "SpinCorrelationScope": "SameRow",
+  "SpinCorrelationReferenceY": 8,
+  "SpinCorrelationReferenceX": 8
+  ```
 
 Runtime effects:
 

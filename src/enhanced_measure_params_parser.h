@@ -8,6 +8,7 @@
 #include "qlpeps/algorithm/vmc_update/monte_carlo_peps_params.h"
 #include "common_params.h"
 #include "projection_params.h"
+#include "spin_correlation_params.h"
 
 /**
  * @brief Enhanced Measure parameters that align with new two-file system.
@@ -25,6 +26,8 @@ struct EnhancedMCMeasureParams : public qlmps::CaseParamsParserBasic {
         algorithm_file, physical_params, mc_params, bmps_params,
         point_group_projection.spin_inversion_parity != 0);
     heisenberg_params::ValidatePointGroupUpdater(point_group_projection, axis_update_params);
+    spin_correlation_params = heisenberg_params::SpinCorrelationParams(
+        algorithm_file, physical_params, point_group_projection);
   }
 
   heisenberg_params::PhysicalParams physical_params;
@@ -35,6 +38,8 @@ struct EnhancedMCMeasureParams : public qlmps::CaseParamsParserBasic {
   qlpeps::PointGroupProjectionParams point_group_projection;
   /// Opt-in axis update of OBC sampling (`MCAxisUpdate*` keys); disabled by default.
   heisenberg_params::AxisUpdateParams axis_update_params;
+  /// Opt-in reference-site spin correlations of PBC measurement (`SpinCorrelation*` keys).
+  heisenberg_params::SpinCorrelationParams spin_correlation_params;
 
   /**
    * @brief Create ContractorParams (BMPS for OBC, TRG or HOTRG for PBC).

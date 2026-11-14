@@ -103,7 +103,8 @@ int main(int argc, char **argv) {
   }
 
   // Dispatch by model (same policy as VMC)
-  RunMeasureByModel<TenElemT, QNT>(params.physical_params, params.axis_update_params, params.mc_params,
+  RunMeasureByModel<TenElemT, QNT>(params.physical_params, params.axis_update_params,
+                                   params.spin_correlation_params, params.mc_params,
                                    measurement_params, sitps, comm);
 
   MPI_Finalize();

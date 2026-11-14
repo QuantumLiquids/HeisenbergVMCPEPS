@@ -1,5 +1,20 @@
 # Changelog: Upstream PEPS API Changes
 
+## PEPS main 9f52ab65 - Reference-site spin correlations on PBC - Applied 2026-11-14
+
+Upstream PEPS adds `qlpeps::ReferenceCorrelationScope` and
+`SquareSpinOneHalfJ1J2XXZModelPBC::SetReferenceCorrelations(scope, ref)`, which measure
+<Sz Sz>, <S+ S->, <S- S+> and <S.S> from one reference site, plus the translation-averaged
+<Sz Sz>. `mc_measure` exposes it for periodic `SquareHeisenberg`/`SquareXY`.
+
+### New JSON keys (measure algorithm file)
+
+- `SpinCorrelationScope` — `"None"` (default), `"SameRow"` or `"AllSites"`.
+- `SpinCorrelationReferenceY`, `SpinCorrelationReferenceX` — reference site, default `(0, 0)`.
+
+Outputs and cost: `tutorials/04-parameter-reference.md`, section 5. An older PEPS fails to
+compile with "no type named 'ReferenceCorrelationScope'".
+
 ## PEPS main 68452fe - Row/column axis update - Applied 2026-10-02
 
 Upstream PEPS `main` adds `qlpeps::MCUpdateSquareAxisAutoregressiveOBC`, a rejection-free

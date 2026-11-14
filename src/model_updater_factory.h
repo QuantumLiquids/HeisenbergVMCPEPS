@@ -19,6 +19,7 @@
 #endif
 
 #include "enhanced_params_parser.h"
+#include "spin_correlation_params.h"
 #include "qlpeps/vmc_basic/spin_inversion_metadata.h"
 #include "qlpeps/vmc_basic/spin_inversion_projected_sample_obc.h"
 #include "qlpeps/vmc_basic/point_group_projected_sample_obc.h"
@@ -445,6 +446,7 @@ template<typename TenElemT,
          typename QNT,
          template<typename, typename> class ContractorT>
 inline void RunMeasureByModelPBCWith_(const heisenberg_params::PhysicalParams &phys,
+                                      const heisenberg_params::SpinCorrelationParams &spin_correlation,
                                       const qlpeps::MCMeasurementParams &measurement_params,
                                       qlpeps::SplitIndexTPS<TenElemT, QNT> &sitps,
                                       MPI_Comm comm) {
@@ -459,6 +461,7 @@ inline void RunMeasureByModelPBCWith_(const heisenberg_params::PhysicalParams &p
   if (model_type == "SquareXY") {
     using Model = qlpeps::SquareSpinOneHalfJ1J2XXZModelPBC; // XY on PBC via XXZ PBC
     Model solver(/*jz1=*/0.0, /*jxy1=*/1.0, /*jz2=*/0.0, /*jxy2=*/j2, /*pinning=*/0.0);
+    spin_correlation.ApplyTo(solver);
     heisenberg_vmcpeps::detail::ExecuteMeasure_<TenElemT, QNT, MCUpdaterT, Model, ContractorT>(
         sitps, measurement_params, comm, solver);
     return;
@@ -468,6 +471,7 @@ inline void RunMeasureByModelPBCWith_(const heisenberg_params::PhysicalParams &p
   {
     using Model = qlpeps::SquareSpinOneHalfJ1J2XXZModelPBC;
     Model solver(j2);
+    spin_correlation.ApplyTo(solver);
     heisenberg_vmcpeps::detail::ExecuteMeasure_<TenElemT, QNT, MCUpdaterT, Model, ContractorT>(
         sitps, measurement_params, comm, solver);
   }
@@ -476,16 +480,17 @@ inline void RunMeasureByModelPBCWith_(const heisenberg_params::PhysicalParams &p
 /** @brief Run PBC measurement, choosing the backend held by the parsed ContractorParams. */
 template<typename TenElemT, typename QNT>
 inline void RunMeasureByModelPBC_(const heisenberg_params::PhysicalParams &phys,
+                                  const heisenberg_params::SpinCorrelationParams &spin_correlation,
                                   const qlpeps::MCMeasurementParams &measurement_params,
                                   qlpeps::SplitIndexTPS<TenElemT, QNT> &sitps,
                                   MPI_Comm comm) {
   if (measurement_params.contractor_params.IsHOTRG()) {
     RunMeasureByModelPBCWith_<TenElemT, QNT, qlpeps::HOTRGContractor>(
-        phys, measurement_params, sitps, comm);
+        phys, spin_correlation, measurement_params, sitps, comm);
     return;
   }
   RunMeasureByModelPBCWith_<TenElemT, QNT, qlpeps::TRGContractor>(
-      phys, measurement_params, sitps, comm);
+      phys, spin_correlation, measurement_params, sitps, comm);
 }
 
 } // namespace heisenberg_vmcpeps::detail
@@ -521,6 +526,7 @@ inline void RunVmcByModel(EnhancedVMCUpdateParams &params,
 template<typename TenElemT, typename QNT>
 inline void RunMeasureByModel(const heisenberg_params::PhysicalParams &phys,
                               const heisenberg_params::AxisUpdateParams &axis_update,
+                              const heisenberg_params::SpinCorrelationParams &spin_correlation,
                               const heisenberg_params::MonteCarloNumericalParams &mc_params,
                               const qlpeps::MCMeasurementParams &measurement_params,
                               qlpeps::SplitIndexTPS<TenElemT, QNT> &sitps,
@@ -531,7 +537,7 @@ inline void RunMeasureByModel(const heisenberg_params::PhysicalParams &phys,
   }
   const bool is_pbc = (phys.BoundaryCondition == qlpeps::BoundaryCondition::Periodic);
   if (is_pbc) {
-    heisenberg_vmcpeps::detail::RunMeasureByModelPBC_<TenElemT, QNT>(phys, measurement_params, sitps, comm);
+    heisenberg_vmcpeps::detail::RunMeasureByModelPBC_<TenElemT, QNT>(phys, spin_correlation, measurement_params, sitps, comm);
   } else {
     heisenberg_vmcpeps::detail::RunMeasureByModelOBC_<TenElemT, QNT>(
         phys, axis_update, mc_params, measurement_params, sitps, comm);

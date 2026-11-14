@@ -146,3 +146,8 @@ set_tests_properties(test_axis_update_sweep PROPERTIES LABELS "utility;fast")
 add_heisenberg_executable(test_projection_params tests/test_projection_params.cpp)
 add_test(NAME test_projection_params COMMAND test_projection_params)
 set_tests_properties(test_projection_params PROPERTIES LABELS "utility;fast")
+
+# Opt-in reference-site spin correlation keys of PBC measurement: parsing, validation, solver setting.
+add_heisenberg_executable(test_spin_correlation_params tests/test_spin_correlation_params.cpp)
+add_test(NAME test_spin_correlation_params COMMAND test_spin_correlation_params)
+set_tests_properties(test_spin_correlation_params PROPERTIES LABELS "utility;fast")
