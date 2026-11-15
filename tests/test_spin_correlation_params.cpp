@@ -124,6 +124,38 @@ void TestInvalidSettingsThrow(const TempFiles &files) {
   CHECK(message(Physics("Open"), {{"SpinCorrelationReferenceY", 99}}).empty());
 }
 
+void TestStructureFactorAndEnergySwitch(const TempFiles &files) {
+  const Json hotrg{{"PBCContractor", "HOTRG"}, {"HOTRGDmin", 1}, {"HOTRGDmax", 8}, {"HOTRGTruncErr", 0.0}};
+  auto with = [&](Json extra) {
+    for (const auto &[key, value] : hotrg.items()) extra[key] = value;
+    return extra;
+  };
+  const auto params = Parse(files, Physics("Periodic"),
+                            Algorithm(with({{"StructureFactorMomenta", {{2, 3}, {0, 0}}}, {"MeasureEnergy", false}})));
+  CHECK(!params.spin_correlation_params.Enabled());
+  CHECK(params.spin_correlation_params.NeedsPeriodicSolver());
+  qlpeps::SquareSpinOneHalfJ1J2XXZModelPBC solver(0.0);
+  CHECK(solver.GetEnergyMeasurement());
+  params.spin_correlation_params.ApplyTo(solver);
+  CHECK(!solver.GetEnergyMeasurement());
+  CHECK(solver.GetStructureFactorMomenta().size() == 2);
+  CHECK(solver.GetStructureFactorMomenta()[0].nx == 2 && solver.GetStructureFactorMomenta()[0].ny == 3);
+
+  auto message = [&](const Json &physics, const Json &extra) {
+    return InvalidArgumentMessage([&] { Parse(files, physics, Algorithm(extra)); });
+  };
+  // TRG (the default backend) has no pair-replacement sum.
+  CHECK(message(Physics("Periodic"), {{"StructureFactorMomenta", {{2, 3}}}}).find("HOTRG") != std::string::npos);
+  CHECK(message(Physics("Periodic"), with({{"StructureFactorMomenta", {{4, 0}}}})).find("nx < Lx") !=
+        std::string::npos);
+  CHECK(message(Physics("Periodic"), with({{"StructureFactorMomenta", {{1, -1}}}})).find("StructureFactorMomenta") !=
+        std::string::npos);
+  CHECK(message(Physics("Periodic"), with({{"StructureFactorMomenta", 3}})).find("StructureFactorMomenta") !=
+        std::string::npos);
+  CHECK(message(Physics("Open"), {{"MeasureEnergy", false}}).find("Periodic") != std::string::npos);
+  CHECK(message(Physics("Periodic"), {{"MeasureEnergy", false}}).empty());
+}
+
 }  // namespace spin_correlation_params_test
 
 int main() {
@@ -133,6 +165,7 @@ int main() {
     TestDefaultIsOff(files);
     TestScopesApplyToTheSolver(files);
     TestInvalidSettingsThrow(files);
+    TestStructureFactorAndEnergySwitch(files);
   } catch (const std::exception &error) {
     std::cerr << error.what() << std::endl;
     return 1;
