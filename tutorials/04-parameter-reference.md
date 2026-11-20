@@ -484,10 +484,13 @@ Optional keys:
 - `MCRestrictU1` and `InitialConfigStrategy`
 - axis-update keys `MCAxisUpdate`, `MCAxisUpdateDmin`, `MCAxisUpdateDmax`,
   `MCAxisUpdateTruncErr` (default off; same semantics and constraints as section 4.8)
-- reference-site spin correlations (PBC only, default off):
+- two-point spin correlations (PBC only, default off):
   - `SpinCorrelationScope` (string, default `"None"`): `"SameRow"` measures from the reference
-    site to every site of its row, `"AllSites"` to every site (it contains the same-row data)
+    site to every site of its row, `"AllSites"` to every site (it contains the same-row data),
+    `"SameRowAveraged"` from every site to the sites of its row, averaged over the reference
+    sites
   - `SpinCorrelationReferenceY`, `SpinCorrelationReferenceX` (int, default `0`): reference site
+    of `"SameRow"` and `"AllSites"`; `"SameRowAveraged"` ignores them
 
   Enabled, `stats/` gains `spin_corr_{szsz,spm,smp,sdot}_ref_row` (shape `Lx`) or
   `spin_corr_{szsz,spm,smp,sdot}_ref` (shape `Ly x Lx`), where `spm` is
@@ -498,6 +501,13 @@ Optional keys:
   +3% with `SameRow` and +56% with `AllSites`. Parsing throws for OBC, for a model other than
   `SquareHeisenberg`/`SquareXY`, with point-group or spin-inversion projection, and for a
   reference outside the lattice.
+
+  `"SameRowAveraged"` writes `spin_corr_{szsz,spm,smp,sdot}_row_avg` (shape `Lx`): entry `dx`
+  is (1/N) sum_i <O(i) O'(i + (0, dx))> over all N sites, plus `spin_corr_szsz_avg`. It is the
+  row correlation function with translation symmetry imposed; for a state whose tensors
+  depend on the site it differs from the single-reference result by the symmetry breaking of
+  the state. It costs one replacement contraction per antiparallel pair of sites in a common
+  row, about Ly Lx (Lx - 1) / 4 per sample (960 on 16x16, against about 8 for `"SameRow"`).
 
   ```json
   "SpinCorrelationScope": "SameRow",

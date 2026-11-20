@@ -105,6 +105,15 @@ void TestScopesApplyToTheSolver(const TempFiles &files) {
   all.spin_correlation_params.ApplyTo(solver);
   CHECK(solver.GetReferenceCorrelationScope() == ReferenceCorrelationScope::kAllSites);
   CHECK((solver.GetReferenceCorrelationSite() == qlpeps::SiteIdx{0, 0}));
+
+  // The averaged scope has no reference site, so its reference keys are not validated.
+  const auto averaged = Parse(files, Physics("Periodic"),
+                              Algorithm({{"SpinCorrelationScope", "SameRowAveraged"},
+                                         {"SpinCorrelationReferenceY", 99}}));
+  CHECK(averaged.spin_correlation_params.Enabled());
+  CHECK(!averaged.spin_correlation_params.UsesReferenceSite());
+  averaged.spin_correlation_params.ApplyTo(solver);
+  CHECK(solver.GetReferenceCorrelationScope() == ReferenceCorrelationScope::kSameRowAveraged);
 }
 
 void TestInvalidSettingsThrow(const TempFiles &files) {
@@ -114,6 +123,8 @@ void TestInvalidSettingsThrow(const TempFiles &files) {
   CHECK(message(Physics("Periodic"), {{"SpinCorrelationScope", "Row"}}).find("SpinCorrelationScope") !=
         std::string::npos);
   CHECK(message(Physics("Open"), {{"SpinCorrelationScope", "SameRow"}}).find("Periodic") != std::string::npos);
+  CHECK(message(Physics("Open"), {{"SpinCorrelationScope", "SameRowAveraged"}}).find("Periodic") !=
+        std::string::npos);
   CHECK(message(Physics("Periodic"), {{"SpinCorrelationScope", "AllSites"}, {"SpinCorrelationReferenceY", 6}})
             .find("SpinCorrelationReferenceY") != std::string::npos);
   CHECK(message(Physics("Periodic"), {{"SpinCorrelationScope", "AllSites"}, {"SpinCorrelationReferenceX", 4}})

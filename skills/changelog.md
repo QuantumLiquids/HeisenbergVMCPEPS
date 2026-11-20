@@ -1,5 +1,18 @@
 # Changelog: Upstream PEPS API Changes
 
+## PEPS main 8e0eddb9 - Translation-averaged row correlations on PBC - Applied 2026-11-19
+
+Upstream PEPS adds `qlpeps::ReferenceCorrelationScope::kSameRowAveraged`: the same-row spin
+correlations measured from every site and averaged over the reference sites.
+
+### New JSON value (measure algorithm file)
+
+- `SpinCorrelationScope: "SameRowAveraged"` — writes `spin_corr_{szsz,spm,smp,sdot}_row_avg`
+  (shape `Lx`, index `dx`) and `spin_corr_szsz_avg`. The reference keys are ignored.
+
+Outputs and cost: `tutorials/04-parameter-reference.md`, section 5. An older PEPS fails to
+compile with "no member named 'kSameRowAveraged'".
+
 ## PEPS main 9f52ab65 - Reference-site spin correlations on PBC - Applied 2026-11-14
 
 Upstream PEPS adds `qlpeps::ReferenceCorrelationScope` and

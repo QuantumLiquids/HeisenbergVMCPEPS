@@ -14,15 +14,18 @@
 namespace heisenberg_params {
 
 /**
- * @brief Opt-in reference-site spin correlations of the periodic square-lattice measurement.
+ * @brief Opt-in two-point spin correlations of the periodic square-lattice measurement.
  *
  * Measurement algorithm keys (all optional):
- * - `SpinCorrelationScope`: "None" (default), "SameRow" (targets in the reference row) or
- *   "AllSites" (every site; contains the same-row data).
- * - `SpinCorrelationReferenceY`, `SpinCorrelationReferenceX`: reference site, default (0, 0).
+ * - `SpinCorrelationScope`: "None" (default), "SameRow" (one reference site, targets in its
+ *   row), "AllSites" (one reference site, every target; contains the same-row data) or
+ *   "SameRowAveraged" (every site is a reference, same-row targets, averaged over the
+ *   references).
+ * - `SpinCorrelationReferenceY`, `SpinCorrelationReferenceX`: reference site of "SameRow" and
+ *   "AllSites", default (0, 0); "SameRowAveraged" ignores them.
  *
- * Enabled, the measurement writes `spin_corr_{szsz,spm,smp,sdot}_ref_row` (SameRow) or
- * `..._ref` (AllSites) and `spin_corr_szsz_avg`; see
+ * Enabled, the measurement writes `spin_corr_{szsz,spm,smp,sdot}_ref_row` (SameRow),
+ * `..._ref` (AllSites) or `..._row_avg` (SameRowAveraged), and `spin_corr_szsz_avg`; see
  * qlpeps::SquareSpinOneHalfJ1J2XXZModelPBC::SetReferenceCorrelations.
  *
  * Spin structure factor and energy switch of the same periodic solver (both optional):
@@ -60,8 +63,13 @@ struct SpinCorrelationParams {
     Validate(physics, projection);
   }
 
-  /// Reference-site correlations are on.
+  /// Two-point spin correlations are on.
   bool Enabled() const { return scope != qlpeps::ReferenceCorrelationScope::kNone; }
+  /// The scope measures from the single reference site.
+  bool UsesReferenceSite() const {
+    return scope == qlpeps::ReferenceCorrelationScope::kSameRow
+           || scope == qlpeps::ReferenceCorrelationScope::kAllSites;
+  }
   /// Any setting that only the periodic XXZ solver honours is on.
   bool NeedsPeriodicSolver() const {
     return Enabled() || !structure_factor_momenta.empty() || !measure_energy;
@@ -91,8 +99,9 @@ struct SpinCorrelationParams {
     if (name == "None") return qlpeps::ReferenceCorrelationScope::kNone;
     if (name == "SameRow") return qlpeps::ReferenceCorrelationScope::kSameRow;
     if (name == "AllSites") return qlpeps::ReferenceCorrelationScope::kAllSites;
-    throw std::invalid_argument("SpinCorrelationScope must be \"None\", \"SameRow\" or \"AllSites\"; got \""
-                                + name + "\".");
+    if (name == "SameRowAveraged") return qlpeps::ReferenceCorrelationScope::kSameRowAveraged;
+    throw std::invalid_argument("SpinCorrelationScope must be \"None\", \"SameRow\", \"AllSites\" or "
+                                "\"SameRowAveraged\"; got \"" + name + "\".");
   }
 
   /// A no-op when every setting is at its default.
@@ -120,7 +129,7 @@ struct SpinCorrelationParams {
                                     + std::to_string(physics.Ly) + ".");
       }
     }
-    if (!Enabled()) return;
+    if (!UsesReferenceSite()) return;
     if (reference_y >= physics.Ly) {
       throw std::invalid_argument("SpinCorrelationReferenceY = " + std::to_string(reference_y)
                                   + " must be smaller than Ly = " + std::to_string(physics.Ly) + ".");
