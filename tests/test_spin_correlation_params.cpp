@@ -144,8 +144,8 @@ void TestStructureFactorAndEnergySwitch(const TempFiles &files) {
   auto message = [&](const Json &physics, const Json &extra) {
     return InvalidArgumentMessage([&] { Parse(files, physics, Algorithm(extra)); });
   };
-  // TRG (the default backend) has no pair-replacement sum.
-  CHECK(message(Physics("Periodic"), {{"StructureFactorMomenta", {{2, 3}}}}).find("HOTRG") != std::string::npos);
+  // TRG (the default backend) provides the pair-replacement sum as well.
+  CHECK(message(Physics("Periodic"), {{"StructureFactorMomenta", {{2, 3}}}}).empty());
   CHECK(message(Physics("Periodic"), with({{"StructureFactorMomenta", {{4, 0}}}})).find("nx < Lx") !=
         std::string::npos);
   CHECK(message(Physics("Periodic"), with({{"StructureFactorMomenta", {{1, -1}}}})).find("StructureFactorMomenta") !=

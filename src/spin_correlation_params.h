@@ -27,7 +27,7 @@ namespace heisenberg_params {
  *
  * Spin structure factor and energy switch of the same periodic solver (both optional):
  * - `StructureFactorMomenta`: list of `[nx, ny]` pairs, momentum q = 2 pi (nx / Lx, ny / Ly);
- *   `[[8, 8]]` is (pi, pi) on 16x16. Default: empty (off). Requires `"PBCContractor": "HOTRG"`.
+ *   `[[8, 8]]` is (pi, pi) on 16x16. Default: empty (off). Works with both PBC contractors.
  *   Writes `structure_factor`, `structure_factor_zz` and `structure_factor_xy`, one entry per
  *   momentum, summed over all site pairs; see
  *   qlpeps::SquareSpinOneHalfJ1J2XXZModelPBC::SetStructureFactorMomenta.
@@ -46,8 +46,8 @@ struct SpinCorrelationParams {
   /**
    * @brief Read the keys from @p algorithm_file and, when enabled, validate them.
    * @throws std::invalid_argument, naming the key, for an unknown scope, a reference or momentum
-   *         outside the lattice, an open boundary, a model other than SquareHeisenberg/SquareXY, a
-   *         point-group or spin-inversion projection, or a structure factor without HOTRG.
+   *         outside the lattice, an open boundary, a model other than SquareHeisenberg/SquareXY, or
+   *         a point-group or spin-inversion projection.
    */
   SpinCorrelationParams(const char *algorithm_file, const PhysicalParams &physics,
                         const qlpeps::PointGroupProjectionParams &projection) {
@@ -58,10 +58,6 @@ struct SpinCorrelationParams {
     structure_factor_momenta = ReadMomenta(values);
     measure_energy = qlpeps::config::ReadBool(values, "MeasureEnergy", true);
     Validate(physics, projection);
-    if (!structure_factor_momenta.empty() && ReadPBCContractorKind(values) != PBCContractorKind::HOTRG) {
-      throw std::invalid_argument("StructureFactorMomenta requires \"PBCContractor\": \"HOTRG\"; "
-                                  "TRG has no pair-replacement sum.");
-    }
   }
 
   /// Reference-site correlations are on.
