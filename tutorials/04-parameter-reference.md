@@ -180,6 +180,15 @@ PBC/TRG (`PBCContractor` absent or `TRG`):
 
 - required: `TRGDmin`, `TRGDmax`, `TRGTruncErr`
 - optional: `TRGInvRelativeEps` (default `1e-12`)
+- optional: `TRGSplitMethod`, `"Exact"` (default) or `"Randomized"`
+  (case-insensitive). `Randomized` replaces the dense SVD of every TRG split by
+  a fixed-seed randomized range finder; with it only, `TRGRandomizedOversampling`
+  (default `24`) and `TRGRandomizedPowerIterations` (default `3`). Giving those
+  two keys without `Randomized` throws. Dense (non-U1) states only. On the 16x16
+  D=8 J2=0 production state with `TRGDmax=16` it made sampling 3.6x faster on
+  `64G24c` (69 vs 248 s per sample and core) and changed sampled energies by at most
+  `1e-8` relative; validate a new state
+  against `Exact` first (PEPS `profiler/heisenberg_pbc_sampling_profile`).
 - geometry: square lattice with linear size `2^k` or `3*2^k`
 
 PBC/HOTRG (`"PBCContractor": "HOTRG"`):
@@ -536,6 +545,9 @@ Runtime effects:
 | PBC without TRG required keys | Throws invalid argument (`TRGDmin`, `TRGDmax`, `TRGTruncErr` required) |
 | PBC with `PBCContractor=HOTRG` but without HOTRG required keys | Throws invalid argument (`HOTRGDmin`, `HOTRGDmax`, `HOTRGTruncErr` required) |
 | Invalid `PBCContractor` text | Throws invalid argument (`PBCContractor must be TRG or HOTRG.`) |
+| Invalid `TRGSplitMethod` text | Throws invalid argument (`TRGSplitMethod must be Exact or Randomized.`) |
+| `TRGRandomized*` keys without `TRGSplitMethod=Randomized` | Throws invalid argument |
+| `TRGSplitMethod=Randomized` on a U1 state | Throws invalid argument on the first contraction (`implemented for TrivialRepQN networks only`) |
 | Missing `MC_total_samples` / `WarmUp` / `MCLocalUpdateSweepsBetweenSample` | Parse failure in MC param parser |
 | SR optimizer without CG required keys | Parse failure in enhanced optimizer parser |
 | Step selectors used with non-SGD/SR optimizer | Throws invalid argument |
