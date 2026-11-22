@@ -70,12 +70,22 @@ Before submitting any job:
 3. Verify SSH connectivity: `ssh susphy "hostname"`
 4. Check no conflicting jobs: `ssh susphy "squeue -u wanghx"`
 5. Create or update `run_history.json` with job entry (`status: "RUNNING"`)
+6. PBC with `TRGSplitMethod=Randomized`: confirm the job's binary was built against
+   PEPS 2dfea281 or later. For a state, lattice size or `TRGDmax` not validated yet,
+   first compare a few samples against `Exact` with PEPS
+   `profiler/heisenberg_pbc_sampling_profile` (same chain and seed) and report the
+   energy difference to the user.
 
 ## Parameter Defaults
 
 - MC samples (VMC): `max(10000, min(20000, Lx*Ly*200))`, rounded to ntasks
 - MC samples (measure): 2x VMC samples
 - TRGDmin = D, TRGDmax = 2*D (PBC only)
+- TRGSplitMethod = Randomized (PBC only; p=24, q=3 by default), written to both
+  vmc.json and measure.json. About 3.6x faster TRG sampling than `Exact` on the
+  16x16 D=8 state at <= 1e-8 relative energy change. Use `--trg-split Exact` only
+  for a reference run. The binary must be built against PEPS 2dfea281 or later
+  (TensorToolkit 0.2.2).
 - Dbmps_min = D, Dbmps_max = 2*D (OBC only)
 - Tau schedule: `0.5, 0.2, 0.1, 0.05, 0.02`
 - Advanced stop: energy_tol=1e-6, lambda_tol=1e-5, patience=3

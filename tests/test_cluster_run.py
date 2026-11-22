@@ -165,6 +165,21 @@ class TestBuildParams:
         p = _default_params(overrides={"CGMaxIter": "500"})
         assert p["vmc"]["CaseParams"]["CGMaxIter"] == 500
 
+    def test_pbc_defaults_to_randomized_trg_split(self):
+        p = _default_params()
+        assert p["vmc"]["CaseParams"]["TRGSplitMethod"] == "Randomized"
+        assert p["measure"]["CaseParams"]["TRGSplitMethod"] == "Randomized"
+
+    def test_trg_split_exact_applies_to_vmc_and_measure(self):
+        p = _default_params(trg_split="Exact")
+        assert p["vmc"]["CaseParams"]["TRGSplitMethod"] == "Exact"
+        assert p["measure"]["CaseParams"]["TRGSplitMethod"] == "Exact"
+
+    def test_obc_has_no_trg_split(self):
+        p = _default_params(bc="obc", unit_lx=4, unit_ly=4, lx=4, ly=4, d=4, ntasks=16)
+        assert "TRGSplitMethod" not in p["vmc"]["CaseParams"]
+        assert "TRGSplitMethod" not in p["measure"]["CaseParams"]
+
     def test_obc_uses_bmps_not_trg(self):
         p = _default_params(bc="obc", unit_lx=4, unit_ly=4, lx=4, ly=4, d=4, ntasks=16)
         vmc = p["vmc"]["CaseParams"]

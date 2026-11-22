@@ -82,6 +82,7 @@ def build_params(
     taus: str,
     step_cap: int,
     overrides: Dict[str, str],
+    trg_split: str = "Randomized",
 ) -> Dict[str, Any]:
     """Build all five parameter dictionaries from CLI inputs."""
 
@@ -176,6 +177,7 @@ def build_params(
         vmc_case["TRGDmin"] = d
         vmc_case["TRGDmax"] = 2 * d
         vmc_case["TRGTruncErr"] = 1e-15
+        vmc_case["TRGSplitMethod"] = trg_split
     else:
         vmc_case["Dbmps_min"] = d
         vmc_case["Dbmps_max"] = 2 * d
@@ -198,6 +200,7 @@ def build_params(
         meas_case["TRGDmin"] = d
         meas_case["TRGDmax"] = 2 * d
         meas_case["TRGTruncErr"] = 1e-15
+        meas_case["TRGSplitMethod"] = trg_split
     else:
         meas_case["Dbmps_min"] = d
         meas_case["Dbmps_max"] = 2 * d
@@ -462,6 +465,8 @@ def print_summary(case_name: str, params: Dict[str, Any], partition: str,
     bc_key = "TRGDmin" if "TRGDmin" in vmc else "Dbmps_min"
     bc_max_key = "TRGDmax" if "TRGDmax" in vmc else "Dbmps_max"
     print(f"  Contraction:  Dmin={vmc[bc_key]}, Dmax={vmc[bc_max_key]}")
+    if "TRGSplitMethod" in vmc:
+        print(f"  TRG split:    {vmc['TRGSplitMethod']}")
     print()
     print("Measurement:")
     print(f"  MC samples:   {meas['MC_total_samples']}")
@@ -519,6 +524,7 @@ def cmd_new_case(args: argparse.Namespace) -> int:
         ntasks=args.ntasks, optimizer=args.optimizer, lr=args.lr,
         iterations=args.iterations, taus=args.taus,
         step_cap=args.step_cap, overrides=overrides,
+        trg_split=args.trg_split,
     )
 
     case_name = compute_case_name(lx, ly, args.J2, args.D)
@@ -817,6 +823,9 @@ def main() -> int:
     p_new.add_argument("--taus", default="0.5,0.2,0.1,0.05,0.02", help="Tau schedule CSV")
     p_new.add_argument("--step-cap", type=int, default=200, help="Step cap per tau stage")
     p_new.add_argument("--override", action="append", help="Expert override key=value")
+    p_new.add_argument("--trg-split", choices=["Randomized", "Exact"], default="Randomized",
+                       help="TRG split SVD for PBC, in both vmc.json and measure.json "
+                            "(default: Randomized; needs a build with PEPS 2dfea281 or later)")
     p_new.add_argument("--remote-repo", default="/share/home/wanghx/HeisenbergVMCPEPS")
 
     # submit
