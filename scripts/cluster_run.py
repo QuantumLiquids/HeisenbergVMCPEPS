@@ -232,6 +232,16 @@ def build_params(
 # Slurm template generation
 # ---------------------------------------------------------------------------
 
+def app_build_dir(partition: str) -> str:
+    """HeisenbergVMCPEPS build directory for a partition, relative to the repo.
+
+    TensorToolkit compiles with -march=native, so each CPU type has its own
+    build (see ~/update_stack.slurm on susphy): `build_c24` for the Haswell
+    24-core partitions, `build` for the Ice Lake ones.
+    """
+    return "build_c24" if "24c" in partition else "build"
+
+
 def _slurm_header(
     job_name: str, partition: str, ntasks: int, walltime: str,
     case_dir: str, repo: str, stage: str, qos: str = "",
@@ -252,6 +262,7 @@ set -euo pipefail
 set -x
 
 REPO={repo}
+BUILD={repo}/{app_build_dir(partition)}
 CASE_DIR={case_dir}
 
 set +u
@@ -290,10 +301,10 @@ def generate_slurm_stage1(
 echo "=== Stage 1: Simple Update (unit cell) ==="
 mkdir -p "$CASE_DIR/su_unit"
 cd "$CASE_DIR/su_unit"
-"$REPO/build/simple_update" "$CASE_DIR/params/physics_unit.json" "$CASE_DIR/params/simple_update.json"
+"$BUILD/simple_update" "$CASE_DIR/params/physics_unit.json" "$CASE_DIR/params/simple_update.json"
 
 echo "=== Stage 1b: Tile to full lattice ==="
-"$REPO/build/sitps_tile" \\
+"$BUILD/sitps_tile" \\
   --input-dir "$CASE_DIR/su_unit/tpsfinal" \\
   --output-dir "$CASE_DIR/tpsfinal_tiled" \\
   --target-ly {full_ly} \\
@@ -320,7 +331,7 @@ def generate_slurm_stage2(
     body = """
 echo "=== Stage 2: VMC Optimize ==="
 cd "$CASE_DIR/vmc"
-mpirun -n {ntasks} "$REPO/build/vmc_optimize" "$CASE_DIR/params/physics_full.json" "$CASE_DIR/params/vmc.json"
+mpirun -n {ntasks} "$BUILD/vmc_optimize" "$CASE_DIR/params/physics_full.json" "$CASE_DIR/params/vmc.json"
 
 echo "[Stage 2] completed at $(date "+%F %T")"
 """.format(ntasks=ntasks)
@@ -341,7 +352,7 @@ echo "=== Stage 3: MC Measure ==="
 mkdir -p "$CASE_DIR/measure"
 cp -a "$CASE_DIR/vmc/tpsfinal" "$CASE_DIR/measure/tpsfinal"
 cd "$CASE_DIR/measure"
-mpirun -n {ntasks} "$REPO/build/mc_measure" "$CASE_DIR/params/physics_full.json" "$CASE_DIR/params/measure.json"
+mpirun -n {ntasks} "$BUILD/mc_measure" "$CASE_DIR/params/physics_full.json" "$CASE_DIR/params/measure.json"
 
 echo "[Stage 3] completed at $(date "+%F %T")"
 """.format(ntasks=ntasks)

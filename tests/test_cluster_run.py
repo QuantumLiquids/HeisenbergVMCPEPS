@@ -11,7 +11,7 @@ import pytest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "scripts"))
 from cluster_run import (
-    compute_mc_samples, compute_case_name, build_params,
+    compute_mc_samples, compute_case_name, build_params, app_build_dir,
     compute_warmup, compute_cg_residue_restart,
     parse_sbatch_job_id, parse_lattice_spec,
     generate_slurm_stage1, generate_slurm_stage2, generate_slurm_stage3,
@@ -508,3 +508,13 @@ class TestFetchAppendsJournal:
         assert len(entries) == 1
         assert entries[0]["case"] == "4x4J2=0D2"
         assert entries[0]["outcome"]["final_energy"] == pytest.approx(-8.62)
+
+
+class TestAppBuildDir:
+    def test_haswell_partitions_use_build_c24(self):
+        assert app_build_dir("64G24c") == "build_c24"
+        assert app_build_dir("128G24c") == "build_c24"
+
+    def test_ice_lake_partitions_use_build(self):
+        assert app_build_dir("256G56c") == "build"
+        assert app_build_dir("512G56c") == "build"

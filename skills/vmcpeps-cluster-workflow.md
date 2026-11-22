@@ -81,6 +81,9 @@ Before submitting any job:
 - MC samples (VMC): `max(10000, min(20000, Lx*Ly*200))`, rounded to ntasks
 - MC samples (measure): 2x VMC samples
 - TRGDmin = D, TRGDmax = 2*D (PBC only)
+- App binaries on susphy: `~/HeisenbergVMCPEPS/build` (Ice Lake, `256G56c`) and `build_c24`
+  (Haswell, `64G24c`), rebuilt from the current checkouts by `~/update_stack.slurm icl|c24`;
+  libraries in `~/.local` and `~/.local_c24`. Generated job scripts pick the directory from the partition.
 - TRGSplitMethod = Randomized (PBC only; p=24, q=3 by default), written to both
   vmc.json and measure.json. About 3.6x faster TRG sampling than `Exact` on the
   16x16 D=8 state at <= 1e-8 relative energy change. Use `--trg-split Exact` only
