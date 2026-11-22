@@ -184,7 +184,8 @@ PBC/TRG (`PBCContractor` absent or `TRG`):
   (case-insensitive). `Randomized` replaces the dense SVD of every TRG split by
   a fixed-seed randomized range finder; with it only, `TRGRandomizedOversampling`
   (default `24`) and `TRGRandomizedPowerIterations` (default `3`). Giving those
-  two keys without `Randomized` throws. Dense (non-U1) states only. On the 16x16
+  two keys without `Randomized` throws. U1 states are sketched per charge block
+  (TensorToolkit `RandomizedSVD`) but validated only on dense states. On the 16x16
   D=8 J2=0 production state with `TRGDmax=16` it made sampling 3.6x faster on
   `64G24c` (69 vs 248 s per sample and core) and changed sampled energies by at most
   `1e-8` relative; validate a new state
@@ -547,7 +548,6 @@ Runtime effects:
 | Invalid `PBCContractor` text | Throws invalid argument (`PBCContractor must be TRG or HOTRG.`) |
 | Invalid `TRGSplitMethod` text | Throws invalid argument (`TRGSplitMethod must be Exact or Randomized.`) |
 | `TRGRandomized*` keys without `TRGSplitMethod=Randomized` | Throws invalid argument |
-| `TRGSplitMethod=Randomized` on a U1 state | Throws invalid argument on the first contraction (`implemented for TrivialRepQN networks only`) |
 | Missing `MC_total_samples` / `WarmUp` / `MCLocalUpdateSweepsBetweenSample` | Parse failure in MC param parser |
 | SR optimizer without CG required keys | Parse failure in enhanced optimizer parser |
 | Step selectors used with non-SGD/SR optimizer | Throws invalid argument |
