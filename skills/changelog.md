@@ -16,7 +16,7 @@ Without the keys runs are unchanged up to round-off: the exact path now orders i
 coarse-graining contractions differently (energies agree to `2e-15`, same MC decisions).
 `Randomized`: 3.6x faster sampling on the 16x16 D=8 J2=0 state on `64G24c`, energies within `1e-8`.
 Details in `tutorials/04-parameter-reference.md`, section 4.2. Since PEPS moved the kernel to
-TensorToolkit `RandomizedSVD` (needs TensorToolkit with commit 65ceeb5), U1 states no longer
+TensorToolkit `RandomizedSVD` (needs TensorToolkit 0.2.2), U1 states no longer
 throw; they are sketched per charge block, validated on dense states only.
 
 ## PEPS main 8e0eddb9 - Translation-averaged row correlations on PBC - Applied 2026-11-19
