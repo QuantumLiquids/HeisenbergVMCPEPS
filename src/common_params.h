@@ -239,6 +239,23 @@ inline InitialConfigStrategy ParseInitialConfigStrategy(const std::string &value
 }
 
 /**
+ * @brief Whether the `WarmUp` sweeps run, given where the initial configuration came from.
+ *
+ * Same JSON spelling as the finite-size t-J application.
+ */
+enum class WarmUpPolicy {
+  kIfRandom,  ///< Default: skip `WarmUp` when the configuration was loaded from disk.
+  kAlways,    ///< Always run `WarmUp` sweeps, also after loading; `WarmUp=0` runs none.
+};
+
+inline WarmUpPolicy ParseWarmUpPolicy(const std::string &value) {
+  const std::string key = TrimAsciiWhitespace(value);
+  if (key == "IfRandom") return WarmUpPolicy::kIfRandom;
+  if (key == "Always") return WarmUpPolicy::kAlways;
+  throw std::invalid_argument("WarmUpPolicy must be \"IfRandom\" or \"Always\", got \"" + key + "\".");
+}
+
+/**
  * @brief Shared advanced-stop controls used by update drivers.
  *
  * Semantics:
@@ -384,11 +401,16 @@ struct MonteCarloNumericalParams : public qlmps::CaseParamsParserBasic {
     MCRestrictU1 = ParseBoolOr("MCRestrictU1", true);
     initial_config_strategy = ParseInitialConfigStrategy(
         ParseStrOr("InitialConfigStrategy", "Random"));
+    warm_up_policy = ParseWarmUpPolicy(ParseStrOr("WarmUpPolicy", "IfRandom"));
   }
 
-  /** @brief Build common sampling parameters after the application chooses its initial state. */
+  /**
+   * @brief Build common sampling parameters after the application chooses its initial state.
+   * @param loaded_from_disk Whether `config` was loaded; with `WarmUpPolicy=IfRandom` this skips `WarmUp`.
+   */
   qlpeps::MonteCarloParams CreateMonteCarloParams(
-      const qlpeps::Configuration &config, bool warmed_up, const std::string &dump_path) const {
+      const qlpeps::Configuration &config, bool loaded_from_disk, const std::string &dump_path) const {
+    const bool warmed_up = loaded_from_disk && warm_up_policy == WarmUpPolicy::kIfRandom;
     return qlpeps::config::ParseMonteCarloParams(
         {{"MC_total_samples", MC_total_samples}, {"WarmUp", WarmUp},
          {"MCLocalUpdateSweepsBetweenSample", MCLocalUpdateSweepsBetweenSample}},
@@ -400,6 +422,7 @@ struct MonteCarloNumericalParams : public qlmps::CaseParamsParserBasic {
   size_t MCLocalUpdateSweepsBetweenSample; ///< Sweeps between successive samples
   bool MCRestrictU1;                       ///< Whether MC sampler restricts U1 (true by default)
   InitialConfigStrategy initial_config_strategy; ///< Init strategy when configuration load fails
+  WarmUpPolicy warm_up_policy;             ///< Whether loaded configurations also get `WarmUp` sweeps
 };
 
 /**

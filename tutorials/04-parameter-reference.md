@@ -276,6 +276,10 @@ Constraints:
   matters only with the opt-in axis update (section 4.8), where it selects the S_z count
   table for dense tensors.
 - `InitialConfigStrategy` (default `Random`; accepts `Random`, `Neel`, `ThreeSublatticePolarizedSeed`)
+- `WarmUpPolicy` (default `IfRandom`; accepts `IfRandom`, `Always`). `IfRandom` skips the
+  `WarmUp` sweeps when every rank loaded its configuration from `ConfigurationLoadDir`;
+  `Always` runs them after loading too, e.g. when the loaded chains were equilibrated for
+  a different state. Same spelling as the finite-size t-J application.
 
 #### 4.7 Spin-inversion projection (opt-in)
 
@@ -491,7 +495,7 @@ Optional keys:
 
 - `ThreadNum` (default `1`)
 - IO keys (`WavefunctionBase`, `ConfigurationLoadDir`, `ConfigurationDumpDir`) with same defaults as VMC
-- `MCRestrictU1` and `InitialConfigStrategy`
+- `MCRestrictU1`, `InitialConfigStrategy` and `WarmUpPolicy`
 - axis-update keys `MCAxisUpdate`, `MCAxisUpdateDmin`, `MCAxisUpdateDmax`,
   `MCAxisUpdateTruncErr` (default off; same semantics and constraints as section 4.8)
 - two-point spin correlations (PBC only, default off):
