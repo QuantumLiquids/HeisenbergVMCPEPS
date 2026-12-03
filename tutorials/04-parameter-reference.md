@@ -190,6 +190,25 @@ PBC/TRG (`PBCContractor` absent or `TRG`):
   `64G24c` (69 vs 248 s per sample and core) and changed sampled energies by at most
   `1e-8` relative; validate a new state
   against `Exact` first (PEPS `profiler/heisenberg_pbc_sampling_profile`).
+- optional: `TRGHoleMethod`, `"FrozenSplit"` (default) or `"SVDDerivative"`
+  (case-insensitive). It selects how the TRG holes, which give the VMC gradient,
+  are pulled back through each truncated split. `FrozenSplit` holds the split's
+  singular bases fixed; it is the gradient of the sampled amplitude only when no
+  split discards a nonzero singular value. `SVDDerivative` differentiates the
+  truncated SVD itself (real tensors only), so the gradient is that of the energy
+  being sampled at the given `TRGDmax`. With it only, `TRGSVDDerivativeBroadening`
+  (default `1e-12`, regularizes near-degenerate singular values) and
+  `TRGSVDDerivativeNullRelativeEps` (default `1e-10`); giving those without
+  `SVDDerivative` throws. On the 16x16 D=8 J2=0 state at `TRGDmax=16`, single-site
+  directional derivatives of the amplitude were off by 2-62 % (mean 30 %) with
+  `FrozenSplit` and by at most `5e-7` with `SVDDerivative`. The hole pass then
+  costs about ten times as much (1.6 vs 0.17 s on an Apple M-series core, about
+  13 % of a randomized-split sample; on susphy Haswell +3.7 % per SR iteration of
+  16x16 D=8). Optimization A/B (`report/figures/fig_20261203_trg_hole_ab.png`): at
+  8x8 D=8 with `TRGDmax=8` it reached the plateau about 20 SR iterations sooner,
+  with the same final energy and 18-23 % lower energy variance; at 16x16 D=8 with
+  `TRGDmax=16` (production) 30 SR iterations showed no difference.
+  Measurement (`mc_measure`) does not use holes and is unaffected.
 - geometry: square lattice with linear size `2^k` or `3*2^k`
 
 PBC/HOTRG (`"PBCContractor": "HOTRG"`):
@@ -552,6 +571,8 @@ Runtime effects:
 | Invalid `PBCContractor` text | Throws invalid argument (`PBCContractor must be TRG or HOTRG.`) |
 | Invalid `TRGSplitMethod` text | Throws invalid argument (`TRGSplitMethod must be Exact or Randomized.`) |
 | `TRGRandomized*` keys without `TRGSplitMethod=Randomized` | Throws invalid argument |
+| Invalid `TRGHoleMethod` text | Throws invalid argument (`TRGHoleMethod must be FrozenSplit or SVDDerivative.`) |
+| `TRGSVDDerivative*` keys without `TRGHoleMethod=SVDDerivative` | Throws invalid argument |
 | Missing `MC_total_samples` / `WarmUp` / `MCLocalUpdateSweepsBetweenSample` | Parse failure in MC param parser |
 | SR optimizer without CG required keys | Parse failure in enhanced optimizer parser |
 | Step selectors used with non-SGD/SR optimizer | Throws invalid argument |

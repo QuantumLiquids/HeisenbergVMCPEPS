@@ -1,5 +1,25 @@
 # Changelog: Upstream PEPS API Changes
 
+## PEPS main 9352a5ae (v0.3.0) - Opt-in TRG holes through the truncated SVD - 2026-12-03
+
+Upstream PEPS adds `TRGTruncateParams::HoleMethod::kSVDDerivative` and parses it in
+`qlpeps::config::ParseTRGParams`, which `vmc_optimize` and `mc_measure` already use for
+PBC/TRG, so no driver code changes. It needs PEPS 0.3.0, which requires TensorToolkit
+0.3.0 (the pullback is `qlten::ad::SVDSplitPullbackOfFactors`) and UltraDMRG 0.6.0.
+
+### New JSON keys (VMC algorithm file, PBC/TRG)
+
+- `TRGHoleMethod` — `"FrozenSplit"` (default) or `"SVDDerivative"`.
+- `TRGSVDDerivativeBroadening` (default `1e-12`), `TRGSVDDerivativeNullRelativeEps`
+  (default `1e-10`) — only with `"SVDDerivative"`.
+
+Without the keys runs are unchanged. `SVDDerivative` makes the VMC gradient the exact
+gradient of the sampled TRG energy at the given `TRGDmax`; the frozen-split gradient
+was off by 2-95 % per direction on the 16x16 D=8 J2=0 state at `TRGDmax=16`. In SR
+optimization it converged faster at 8x8 `TRGDmax=8` and made no difference at 16x16
+`TRGDmax=16` over 30 iterations (`report/figures/fig_20261203_trg_hole_ab.png`). Cost and
+details in `tutorials/04-parameter-reference.md`, section 4.2.
+
 ## PEPS main 4c8b1dd0 - Opt-in randomized TRG split - Applied 2026-11-21
 
 Upstream PEPS adds `TRGTruncateParams::SplitMethod::kRandomized` and parses it in
