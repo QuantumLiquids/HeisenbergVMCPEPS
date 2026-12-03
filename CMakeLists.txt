@@ -61,9 +61,9 @@ else ()
 endif ()
 
 
-# The MCAxisUpdate keys need PEPS main at or after 68452fe, which still reports 0.2.2;
-# src/model_updater_factory.h stops an older 0.2.2 install with an #error.
-find_package(PEPS 0.2.2 CONFIG REQUIRED)
+# 0.3.0 is the first PEPS release with the MCAxisUpdate keys and TRGHoleMethod; it requires
+# TensorToolkit 0.3.0 and UltraDMRG 0.6.0.
+find_package(PEPS 0.3.0 CONFIG REQUIRED)
 
 # PEPS::PEPS carries the complete public dependency chain, including
 # UltraDMRG, TensorToolkit, MPI, the numeric backend, HPTT, and optional

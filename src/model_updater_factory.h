@@ -10,14 +10,6 @@
 #include <type_traits>
 #include <utility>
 
-// The opt-in axis update (VisitOBCUpdater) needs PEPS main at or after 68452fe. PEPS reports
-// version 0.2.2 both before and after these headers arrived, so find_package(PEPS 0.2.2) in
-// CMakeLists.txt cannot reject an older install; this check names the requirement instead.
-#if !__has_include("qlpeps/vmc_basic/mc_updaters/square_axis_autoregressive_updater_obc.h") || \
-    !__has_include("qlpeps/vmc_basic/mc_updaters/mc_update_sequence.h")
-#error "This PEPS install lacks the row/column axis update (MCUpdateSquareAxisAutoregressiveOBC, MCUpdateSequence). Build against PEPS main at or after 68452fe; see skills/changelog.md."
-#endif
-
 #include "enhanced_params_parser.h"
 #include "spin_correlation_params.h"
 #include "qlpeps/vmc_basic/spin_inversion_metadata.h"
